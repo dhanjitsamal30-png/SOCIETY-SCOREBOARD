@@ -1,0 +1,1249 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Society Sports Live Scoreboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            slatebg: '#0b0f19',
+            cardbg: '#131b2c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .glass-card {
+      background: rgba(19, 27, 44, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.04); }
+    }
+    .live-badge {
+      animation: pulseLive 1.8s infinite ease-in-out;
+    }
+    .score-pop {
+      transition: transform 0.15s ease, color 0.2s ease;
+    }
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
+
+  <!-- TOP HEADER / NAVIGATION -->
+  <header class="sticky top-0 z-40 glass-card border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-blue-500 to-amber-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            Society Live Scoreboard
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Real-Time Broadcast Hub • Cricket, Football & Badminton
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button id="shareBtn" onclick="copyShareLink()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-slate-200 transition flex items-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span class="hidden sm:inline">Share Link</span>
+        </button>
+
+        <!-- Admin Controls (Hidden when not admin) -->
+        <button id="newMatchBtn" onclick="openMatchModal()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>New Match</span>
+        </button>
+
+        <!-- Admin Login / Status Button -->
+        <button id="adminAuthBtn" onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 transition flex items-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span id="adminBtnLabel">Admin Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+    
+    <!-- Banner for Admin Mode -->
+    <div id="adminBanner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 text-sm text-emerald-300 font-medium">
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">Admin Mode</span>
+        <span>You have full edit access. Score updates sync live to everyone watching.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" class="text-xs font-semibold text-emerald-300 hover:text-white underline underline-offset-2">Settings / PIN</button>
+        <button onclick="seedSampleMatches()" class="text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/80 px-2.5 py-1 rounded-lg border border-white/10">Reset Sample Data</button>
+      </div>
+    </div>
+
+    <!-- FILTER BAR: Sport Tabs & Status Pills -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <!-- Sport Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <button onclick="setSportFilter('all')" data-sport="all" class="sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-950 shadow">
+          🏆 All Sports
+        </button>
+        <button onclick="setSportFilter('cricket')" data-sport="cricket" class="sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 border border-white/5">
+          🏏 Cricket
+        </button>
+        <button onclick="setSportFilter('football')" data-sport="football" class="sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 border border-white/5">
+          ⚽ Football
+        </button>
+        <button onclick="setSportFilter('badminton')" data-sport="badminton" class="sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 border border-white/5">
+          🏸 Badminton
+        </button>
+      </div>
+
+      <!-- Status Filters -->
+      <div class="flex items-center gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-white/10 self-start md:self-auto">
+        <button onclick="setStatusFilter('all')" data-status="all" class="status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition">All</button>
+        <button onclick="setStatusFilter('live')" data-status="live" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">● Live</button>
+        <button onclick="setStatusFilter('upcoming')" data-status="upcoming" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Upcoming</button>
+        <button onclick="setStatusFilter('completed')" data-status="completed" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Completed</button>
+      </div>
+    </div>
+
+    <!-- MATCHES GRID -->
+    <div id="matchesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Dynamically populated by JS -->
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="hidden glass-card rounded-3xl p-10 text-center mt-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-3xl mb-4">🏟️</div>
+      <h3 class="text-lg font-bold text-white">No matches found</h3>
+      <p class="text-sm text-slate-400 mt-1 max-w-sm mx-auto">Try switching the sport or status filter above, or create a new live match from the Admin panel.</p>
+    </div>
+  </main>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL: CREATE / EDIT MATCH -->
+  <div id="matchModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 border border-white/15 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="matchModalTitle" class="text-xl font-extrabold text-white">Create New Match</h2>
+        <button onclick="closeMatchModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">✕</button>
+      </div>
+
+      <form id="matchForm" onsubmit="handleSaveMatch(event)" class="space-y-4">
+        <input type="hidden" id="editMatchId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Sport Type</label>
+            <select id="mSport" required class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="cricket">🏏 Cricket</option>
+              <option value="football">⚽ Football</option>
+              <option value="badminton">🏸 Badminton</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Match Status</label>
+            <select id="mStatus" required class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="live">● LIVE</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Match Title</label>
+          <input id="mTitle" type="text" required placeholder="e.g. Society Premier League - Final" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Venue</label>
+            <input id="mVenue" type="text" required placeholder="e.g. Central Ground" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Date & Time</label>
+            <input id="mDateTime" type="text" required placeholder="e.g. Today, 5:30 PM" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+          <div>
+            <label class="block text-xs font-bold text-emerald-400 mb-1.5">Team A Name</label>
+            <input id="mTeamA" type="text" required placeholder="e.g. Royal Tigers" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 mb-2" />
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Players (comma-separated)</label>
+            <textarea id="mPlayersA" rows="2" placeholder="Rahul, Amit, Vikram, Suresh..." class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-blue-400 mb-1.5">Team B Name</label>
+            <input id="mTeamB" type="text" required placeholder="e.g. Sky Strikers" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400 mb-2" />
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Players (comma-separated)</label>
+            <textarea id="mPlayersB" rows="2" placeholder="Rohan, Karan, Deepak, Sahil..." class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-400"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3">
+          <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">Save Match</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN ACCESS & SECURITY -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span>🔐</span> Admin Access Control
+        </h2>
+        <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">✕</button>
+      </div>
+
+      <div id="adminModalBody" class="space-y-4">
+        <!-- Populated dynamically based on auth & owner status -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRMATION (No browser confirm()) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-rose-500/30 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-2xl mb-3">🗑️</div>
+      <h3 class="text-lg font-bold text-white">Delete Match?</h3>
+      <p class="text-xs text-slate-400 mt-1.5">This action will remove the match and all live scores for everyone watching.</p>
+      <div class="flex items-center justify-center gap-3 mt-5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
+        <button id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FOOTBALL SCORER / CARD TAGGER -->
+  <div id="footballEventModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-blue-500/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="fbEventTitle" class="text-base font-extrabold text-white">Log Football Event</h3>
+        <button onclick="closeFbEventModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Select Player</label>
+          <select id="fbPlayerSelect" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Minute (Optional)</label>
+          <input id="fbMinuteInput" type="number" min="1" max="120" placeholder="e.g. 24" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white" />
+        </div>
+        <button id="fbConfirmBtn" class="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold text-sm transition mt-2">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE & APPLICATION SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithCustomToken,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Environment globals provided by host
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'society-sports-scoreboard';
+    let firebaseConfig = null;
+    try {
+      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    let app, auth, db;
+    let currentUser = null;
+    let adminConfig = null; // { ownerUid, pin }
+    let isPinUnlocked = false;
+    let matches = [];
+    let sportFilter = 'all';
+    let statusFilter = 'all';
+    let timerIntervals = {};
+
+    // Collection paths adhering strictly to RULE 1
+    const matchesColPath = () => collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+    const configDocPath = () => doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
+
+    // Initialize App
+    async function initApp() {
+      if (firebaseConfig) {
+        try {
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          // RULE 3: Auth FIRST before any Firestore queries
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          currentUser = auth.currentUser;
+
+          // Listen for admin config
+          onSnapshot(configDocPath(), (snap) => {
+            adminConfig = snap.exists() ? snap.data() : null;
+            updateAdminUI();
+            renderMatches();
+          }, (err) => {
+            console.error('Admin config snapshot error:', err);
+          });
+
+          // Listen for real-time matches
+          onSnapshot(matchesColPath(), (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              loaded.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            // Sort in JS memory (RULE 2: No orderBy in query)
+            loaded.sort((a, b) => {
+              const order = { live: 0, upcoming: 1, completed: 2 };
+              return (order[a.status] ?? 3) - (order[b.status] ?? 3) || (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+            matches = loaded;
+
+            // If database is completely empty, show sample preview matches in-memory
+            // (Admin can click "Reset Sample Data" or create new ones to persist)
+            if (matches.length === 0) {
+              matches = getSampleMatches();
+            }
+            renderMatches();
+          }, (err) => {
+            console.error('Matches snapshot error:', err);
+            matches = getSampleMatches();
+            renderMatches();
+          });
+
+        } catch (err) {
+          console.error('Firebase init failed, running in local preview mode:', err);
+          matches = getSampleMatches();
+          renderMatches();
+        }
+      } else {
+        // Standalone fallback preview
+        matches = getSampleMatches();
+        renderMatches();
+      }
+    }
+
+    function isAdmin() {
+      if (!currentUser) return true; // Local fallback preview
+      if (!adminConfig || !adminConfig.ownerUid) return false;
+      const isOwner = currentUser.uid === adminConfig.ownerUid;
+      if (!isOwner) return false;
+      if (adminConfig.pin && adminConfig.pin.length > 0) {
+        return isPinUnlocked;
+      }
+      return true;
+    }
+
+    function updateAdminUI() {
+      const admin = isAdmin();
+      const newBtn = document.getElementById('newMatchBtn');
+      const banner = document.getElementById('adminBanner');
+      const btnLabel = document.getElementById('adminBtnLabel');
+
+      if (admin) {
+        newBtn.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        btnLabel.textContent = 'Admin Active';
+      } else {
+        newBtn.classList.add('hidden');
+        banner.classList.add('hidden');
+        if (adminConfig && adminConfig.ownerUid && currentUser && currentUser.uid === adminConfig.ownerUid && adminConfig.pin && !isPinUnlocked) {
+          btnLabel.textContent = 'Unlock PIN';
+        } else {
+          btnLabel.textContent = 'Admin Login';
+        }
+      }
+    }
+
+    // Sample matches for immediate impressive look
+    function getSampleMatches() {
+      return [
+        {
+          id: 'sample-cricket-1',
+          sport: 'cricket',
+          title: 'Society Premier League • Semi-Final 1',
+          venue: 'Central Turf Ground',
+          dateTime: 'LIVE • Today, 3:30 PM',
+          status: 'live',
+          teamA: 'Royal Tigers',
+          teamB: 'Sky Strikers',
+          playersA: ['Rahul Sharma', 'Amit Verma', 'Vikram S.', 'Suresh K.', 'Rohan D.'],
+          playersB: ['Karan Malhotra', 'Deepak Nair', 'Sahil Patel', 'Arjun M.', 'Nikhil B.'],
+          cricket: {
+            innings: 1,
+            a: { runs: 142, wickets: 4, balls: 92, extras: 9 },
+            b: { runs: 0, wickets: 0, balls: 0, extras: 0 },
+            history: []
+          },
+          updatedAt: Date.now()
+        },
+        {
+          id: 'sample-football-1',
+          sport: 'football',
+          title: 'Evening 7-a-Side Cup',
+          venue: 'Block B Mini Arena',
+          dateTime: 'LIVE • 2nd Half',
+          status: 'live',
+          teamA: 'United XI',
+          teamB: 'Blue Warriors',
+          playersA: ['Aditya', 'Kabir', 'Manish', 'Zaid', 'Pranav'],
+          playersB: ['Varun', 'Harsh', 'Kunal', 'Siddharth', 'Tarun'],
+          football: {
+            scoreA: 2,
+            scoreB: 1,
+            seconds: 2640, // 44:00
+            running: false,
+            half: '2nd Half',
+            events: [
+              { type: 'goal', team: 'A', player: 'Kabir', min: 14 },
+              { type: 'yellow', team: 'B', player: 'Harsh', min: 27 },
+              { type: 'goal', team: 'B', player: 'Varun', min: 31 },
+              { type: 'goal', team: 'A', player: 'Aditya', min: 41 }
+            ]
+          },
+          updatedAt: Date.now() - 1000
+        },
+        {
+          id: 'sample-badminton-1',
+          sport: 'badminton',
+          title: 'Doubles Championship • Final',
+          venue: 'Clubhouse Court 1',
+          dateTime: 'Upcoming • 6:00 PM',
+          status: 'upcoming',
+          teamA: 'Smash Brothers (Neha & Raj)',
+          teamB: 'Net Ninjas (Priya & Vivek)',
+          playersA: ['Neha', 'Raj'],
+          playersB: ['Priya', 'Vivek'],
+          badminton: {
+            currentSet: 0,
+            serve: 'A',
+            sets: [
+              { a: 18, b: 16, winner: null },
+              { a: 0, b: 0, winner: null },
+              { a: 0, b: 0, winner: null }
+            ]
+          },
+          updatedAt: Date.now() - 2000
+        }
+      ];
+    }
+
+    // Persist match helper
+    async function saveMatchToDb(match) {
+      match.updatedAt = Date.now();
+      const idx = matches.findIndex(m => m.id === match.id);
+      if (idx >= 0) matches[idx] = match;
+      else matches.unshift(match);
+      renderMatches();
+
+      if (db && currentUser && isAdmin()) {
+        try {
+          await setDoc(doc(matchesColPath(), match.id), match);
+        } catch (err) {
+          console.error('Error saving match:', err);
+          showToast('Error syncing to cloud', 'error');
+        }
+      }
+    }
+
+    window.seedSampleMatches = async function() {
+      if (!isAdmin()) return;
+      const samples = getSampleMatches();
+      for (const m of samples) {
+        await saveMatchToDb(m);
+      }
+      showToast('Sample matches loaded!', 'success');
+    };
+
+    // Format Helpers
+    function formatOvers(legalBalls) {
+      const ov = Math.floor(legalBalls / 6);
+      const b = legalBalls % 6;
+      return `${ov}.${b}`;
+    }
+
+    function calcCRR(runs, legalBalls) {
+      if (legalBalls === 0) return '0.00';
+      return ((runs / legalBalls) * 6).toFixed(2);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Filters
+    window.setSportFilter = function(sport) {
+      sportFilter = sport;
+      document.querySelectorAll('.sport-tab').forEach(btn => {
+        if (btn.dataset.sport === sport) {
+          btn.className = 'sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-slate-950 shadow';
+        } else {
+          btn.className = 'sport-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 border border-white/5';
+        }
+      });
+      renderMatches();
+    };
+
+    window.setStatusFilter = function(status) {
+      statusFilter = status;
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition';
+        } else {
+          btn.className = 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+      renderMatches();
+    };
+
+    // Toast
+    window.showToast = function(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-500 text-slate-950',
+        error: 'bg-rose-500 text-white',
+        info: 'bg-slate-800 text-white border border-white/15'
+      };
+      el.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xl pointer-events-auto transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    };
+
+    // Share Link (using document.execCommand for iframe compatibility)
+    window.copyShareLink = function() {
+      const temp = document.createElement('textarea');
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Scoreboard link copied!', 'success');
+      } catch (e) {
+        showToast('Copy failed. Copy URL from Chrome address bar.', 'info');
+      }
+      document.body.removeChild(temp);
+    };
+
+    // RENDER MATCHES
+    function renderMatches() {
+      const grid = document.getElementById('matchesGrid');
+      const empty = document.getElementById('emptyState');
+      const admin = isAdmin();
+
+      const filtered = matches.filter(m => {
+        const sOk = sportFilter === 'all' || m.sport === sportFilter;
+        const stOk = statusFilter === 'all' || m.status === statusFilter;
+        return sOk && stOk;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(m => {
+        if (m.sport === 'cricket') return renderCricketCard(m, admin);
+        if (m.sport === 'football') return renderFootballCard(m, admin);
+        return renderBadmintonCard(m, admin);
+      }).join('');
+
+      // Sync running football timers
+      filtered.forEach(m => {
+        if (m.sport === 'football' && m.football && m.football.running) {
+          startLocalTimer(m.id);
+        } else if (timerIntervals[m.id]) {
+          clearInterval(timerIntervals[m.id]);
+          delete timerIntervals[m.id];
+        }
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === 'live') {
+        return `<span class="live-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/40"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>LIVE</span>`;
+      }
+      if (status === 'completed') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-slate-700/70 text-slate-300 border border-white/10">FULL-TIME</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">UPCOMING</span>`;
+    }
+
+    function cardHeaderActions(m, admin) {
+      if (!admin) return '';
+      return `
+        <div class="flex items-center gap-1.5">
+          <button onclick="openMatchModal('${m.id}')" title="Edit Match & Players" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-white/10 transition text-xs">✏️</button>
+          <button onclick="confirmDeleteMatch('${m.id}')" title="Delete Match" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 transition text-xs">🗑️</button>
+        </div>
+      `;
+    }
+
+    function rosterChips(teamName, players, accentClass) {
+      if (!players || players.length === 0) return '';
+      return `
+        <div class="mt-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider ${accentClass}">${teamName}:</span>
+          <span class="text-[11px] text-slate-400"> ${players.join(', ')}</span>
+        </div>
+      `;
+    }
+
+    // 1. CRICKET CARD
+    function renderCricketCard(m, admin) {
+      const c = m.cricket || { innings: 1, a: { runs: 0, wickets: 0, balls: 0, extras: 0 }, b: { runs: 0, wickets: 0, balls: 0, extras: 0 }, history: [] };
+      const inn = c.innings === 1 ? c.a : c.b;
+      const batTeam = c.innings === 1 ? m.teamA : m.teamB;
+      const bowlTeam = c.innings === 1 ? m.teamB : m.teamA;
+
+      return `
+        <article class="glass-card rounded-3xl overflow-hidden border-t-2 border-t-emerald-500/80 shadow-xl flex flex-col">
+          <div class="p-4 sm:p-5 flex-1">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🏏 Cricket</span>
+                  ${statusBadge(m.status)}
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-1">${m.title}</h3>
+                <p class="text-[11px] text-slate-400">${m.venue} • ${m.dateTime}</p>
+              </div>
+              ${cardHeaderActions(m, admin)}
+            </div>
+
+            <!-- Score Display -->
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4 mb-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Innings ${c.innings} • Batting</p>
+                  <p class="text-lg sm:text-xl font-extrabold text-white truncate max-w-[180px] sm:max-w-[240px]">${batTeam}</p>
+                  <p class="text-xs text-slate-400 mt-0.5">vs ${bowlTeam}</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-3xl sm:text-4xl font-black tracking-tight text-white score-pop">
+                    ${inn.runs}<span class="text-emerald-400">/${inn.wickets}</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-300 mt-0.5">
+                    (${formatOvers(inn.balls)} ov) • CRR: <span class="text-emerald-400">${calcCRR(inn.runs, inn.balls)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-white/5">
+                <span>Extras: <strong class="text-slate-200">${inn.extras}</strong></span>
+                <span>1st Inn: <strong class="text-slate-200">${c.a.runs}/${c.a.wickets} (${formatOvers(c.a.balls)})</strong></span>
+                ${c.innings === 2 ? `<span>Target: <strong class="text-amber-300">${c.a.runs + 1}</strong></span>` : `<span>2nd Inn: <strong class="text-slate-500">Yet to bat</strong></span>`}
+              </div>
+            </div>
+
+            <!-- Players Roster -->
+            <div class="rounded-xl bg-slate-950/40 px-3 py-2 border border-white/5">
+              ${rosterChips(m.teamA, m.playersA, 'text-emerald-400')}
+              ${rosterChips(m.teamB, m.playersB, 'text-slate-300')}
+            </div>
+
+            <!-- Admin Scoring Controls -->
+            ${admin ? `
+              <div class="mt-4 pt-3.5 border-t border-white/10">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Quick Scoring Pad</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="cricketUndo('${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10">↩ Undo</button>
+                    <button onclick="cricketSwitchInnings('${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-white/10">⇄ Switch Inn</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+                  <button onclick="cricketBall('${m.id}', 0, 'legal')" class="py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 active:scale-95">0</button>
+                  <button onclick="cricketBall('${m.id}', 1, 'legal')" class="py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-white/10 active:scale-95">+1</button>
+                  <button onclick="cricketBall('${m.id}', 2, 'legal')" class="py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-white/10 active:scale-95">+2</button>
+                  <button onclick="cricketBall('${m.id}', 3, 'legal')" class="py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-white/10 active:scale-95">+3</button>
+                  <button onclick="cricketBall('${m.id}', 4, 'legal')" class="py-2 rounded-xl text-xs font-black bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 active:scale-95">+4</button>
+                  <button onclick="cricketBall('${m.id}', 6, 'legal')" class="py-2 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95">+6</button>
+                  <button onclick="cricketBall('${m.id}', 1, 'wide')" class="py-2 rounded-xl text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 active:scale-95">WD</button>
+                  <button onclick="cricketBall('${m.id}', 1, 'nb')" class="py-2 rounded-xl text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 active:scale-95">NB</button>
+                  <button onclick="cricketBall('${m.id}', 0, 'wicket')" class="py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-400 text-white active:scale-95">OUT</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // 2. FOOTBALL CARD
+    function renderFootballCard(m, admin) {
+      const f = m.football || { scoreA: 0, scoreB: 0, seconds: 0, running: false, half: '1st Half', events: [] };
+      const eventsHtml = (f.events || []).slice(-4).map(ev => {
+        const icon = ev.type === 'goal' ? '⚽' : (ev.type === 'yellow' ? '🟨' : '🟥');
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/90 text-[10px] text-slate-200 border border-white/5">${icon} ${ev.player} ${ev.min ? `(${ev.min}')` : ''}</span>`;
+      }).join('');
+
+      return `
+        <article class="glass-card rounded-3xl overflow-hidden border-t-2 border-t-blue-500/80 shadow-xl flex flex-col">
+          <div class="p-4 sm:p-5 flex-1">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-blue-400">⚽ Football</span>
+                  ${statusBadge(m.status)}
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-1">${m.title}</h3>
+                <p class="text-[11px] text-slate-400">${m.venue} • ${m.dateTime}</p>
+              </div>
+              ${cardHeaderActions(m, admin)}
+            </div>
+
+            <!-- Score Display -->
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4 mb-3">
+              <div class="flex items-center justify-between gap-2 text-center">
+                <div class="flex-1">
+                  <p class="text-sm sm:text-base font-extrabold text-white truncate">${m.teamA}</p>
+                  <p class="text-4xl font-black text-blue-400 mt-1 score-pop">${f.scoreA}</p>
+                </div>
+                <div class="px-3">
+                  <div id="fb-timer-${m.id}" class="text-lg sm:text-xl font-black text-white tabular-nums tracking-wider">${formatTime(f.seconds)}</div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">${f.half}</div>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm sm:text-base font-extrabold text-white truncate">${m.teamB}</p>
+                  <p class="text-4xl font-black text-white mt-1 score-pop">${f.scoreB}</p>
+                </div>
+              </div>
+              ${eventsHtml ? `<div class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-white/5 justify-center">${eventsHtml}</div>` : ''}
+            </div>
+
+            <!-- Players Roster -->
+            <div class="rounded-xl bg-slate-950/40 px-3 py-2 border border-white/5">
+              ${rosterChips(m.teamA, m.playersA, 'text-blue-400')}
+              ${rosterChips(m.teamB, m.playersB, 'text-slate-300')}
+            </div>
+
+            <!-- Admin Scoring Controls -->
+            ${admin ? `
+              <div class="mt-4 pt-3.5 border-t border-white/10 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="fbToggleTimer('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${f.running ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-slate-950'}">${f.running ? '⏸ Pause' : '▶ Start'}</button>
+                    <button onclick="fbResetTimer('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-white/10">↺</button>
+                    <button onclick="fbToggleHalf('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 border border-white/10">${f.half === '1st Half' ? '2nd Half' : '1st Half'}</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openFbEventModal('${m.id}', 'yellow', 'A')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">🟨 Card</button>
+                    <button onclick="openFbEventModal('${m.id}', 'red', 'A')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">🟥 Card</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="flex items-center gap-1">
+                    <button onclick="openFbEventModal('${m.id}', 'goal', 'A')" class="flex-1 py-2 rounded-xl text-xs font-black bg-blue-500 hover:bg-blue-400 text-slate-950 active:scale-95">+1 ${m.teamA.split(' ')[0]}</button>
+                    <button onclick="fbGoalAdjust('${m.id}', 'A', -1)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-white/10">-1</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="openFbEventModal('${m.id}', 'goal', 'B')" class="flex-1 py-2 rounded-xl text-xs font-black bg-blue-500/25 hover:bg-blue-500/40 text-blue-300 border border-blue-500/40 active:scale-95">+1 ${m.teamB.split(' ')[0]}</button>
+                    <button onclick="fbGoalAdjust('${m.id}', 'B', -1)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-white/10">-1</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // 3. BADMINTON CARD
+    function renderBadmintonCard(m, admin) {
+      const b = m.badminton || { currentSet: 0, serve: 'A', sets: [{ a: 0, b: 0, winner: null }, { a: 0, b: 0, winner: null }, { a: 0, b: 0, winner: null }] };
+      const cur = b.sets[b.currentSet] || b.sets[0];
+
+      return `
+        <article class="glass-card rounded-3xl overflow-hidden border-t-2 border-t-amber-500/80 shadow-xl flex flex-col">
+          <div class="p-4 sm:p-5 flex-1">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🏸 Badminton</span>
+                  ${statusBadge(m.status)}
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-1">${m.title}</h3>
+                <p class="text-[11px] text-slate-400">${m.venue} • ${m.dateTime}</p>
+              </div>
+              ${cardHeaderActions(m, admin)}
+            </div>
+
+            <!-- Score Display -->
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4 mb-3">
+              <div class="flex items-center justify-between gap-2 mb-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>Set ${b.currentSet + 1} of 3</span>
+                <span class="text-amber-400">Serving: ${b.serve === 'A' ? m.teamA.split('(')[0] : m.teamB.split('(')[0]}</span>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 truncate">
+                    <span class="w-2.5 h-2.5 rounded-full ${b.serve === 'A' ? 'bg-amber-400 animate-pulse' : 'bg-slate-700'}"></span>
+                    <span class="text-sm sm:text-base font-extrabold text-white truncate">${m.teamA}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${b.sets.map((s, i) => `<span class="w-8 text-center py-1 rounded-lg text-sm font-black ${i === b.currentSet ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${s.a}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 truncate">
+                    <span class="w-2.5 h-2.5 rounded-full ${b.serve === 'B' ? 'bg-amber-400 animate-pulse' : 'bg-slate-700'}"></span>
+                    <span class="text-sm sm:text-base font-extrabold text-white truncate">${m.teamB}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${b.sets.map((s, i) => `<span class="w-8 text-center py-1 rounded-lg text-sm font-black ${i === b.currentSet ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}">${s.b}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+              ${cur.winner ? `<div class="mt-2.5 text-center text-xs font-bold text-amber-300">🏆 Set ${b.currentSet + 1} won by ${cur.winner === 'A' ? m.teamA : m.teamB}!</div>` : ''}
+            </div>
+
+            <!-- Admin Scoring Controls -->
+            ${admin ? `
+              <div class="mt-4 pt-3.5 border-t border-white/10 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="flex items-center gap-1">
+                    <button onclick="bdPoint('${m.id}', 'A', 1)" class="flex-1 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95">+1 Team A</button>
+                    <button onclick="bdPoint('${m.id}', 'A', -1)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-white/10">-1</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="bdPoint('${m.id}', 'B', 1)" class="flex-1 py-2 rounded-xl text-xs font-black bg-amber-500/25 hover:bg-amber-500/40 text-amber-300 border border-amber-500/40 active:scale-95">+1 Team B</button>
+                    <button onclick="bdPoint('${m.id}', 'B', -1)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-white/10">-1</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <button onclick="bdToggleServe('${m.id}')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-white/10">🔄 Switch Serve</button>
+                  <button onclick="bdNextSet('${m.id}')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-amber-300 border border-white/10">⏭ Next Set</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // --- CRICKET LOGIC ---
+    window.cricketBall = async function(id, runs, type) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      const c = m.cricket;
+      const inn = c.innings === 1 ? c.a : c.b;
+      c.history = c.history || [];
+      c.history.push(JSON.parse(JSON.stringify({ a: c.a, b: c.b, innings: c.innings })));
+
+      if (type === 'legal') {
+        inn.runs += runs;
+        inn.balls += 1;
+      } else if (type === 'wide' || type === 'nb') {
+        inn.runs += 1;
+        inn.extras += 1;
+      } else if (type === 'wicket') {
+        inn.wickets += 1;
+        inn.balls += 1;
+      }
+      await saveMatchToDb(m);
+    };
+
+    window.cricketUndo = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m || !m.cricket.history || m.cricket.history.length === 0) return;
+      const prev = m.cricket.history.pop();
+      m.cricket.a = prev.a;
+      m.cricket.b = prev.b;
+      m.cricket.innings = prev.innings;
+      await saveMatchToDb(m);
+      showToast('Last ball undone', 'info');
+    };
+
+    window.cricketSwitchInnings = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.cricket.innings = m.cricket.innings === 1 ? 2 : 1;
+      await saveMatchToDb(m);
+      showToast(`Switched to Innings ${m.cricket.innings}`, 'info');
+    };
+
+    // --- FOOTBALL LOGIC ---
+    function startLocalTimer(id) {
+      if (timerIntervals[id]) return;
+      timerIntervals[id] = setInterval(() => {
+        const m = matches.find(x => x.id === id);
+        if (!m || !m.football || !m.football.running) {
+          clearInterval(timerIntervals[id]);
+          delete timerIntervals[id];
+          return;
+        }
+        m.football.seconds += 1;
+        const el = document.getElementById(`fb-timer-${id}`);
+        if (el) el.textContent = formatTime(m.football.seconds);
+      }, 1000);
+    }
+
+    window.fbToggleTimer = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.football.running = !m.football.running;
+      await saveMatchToDb(m);
+    };
+
+    window.fbResetTimer = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.football.seconds = 0;
+      m.football.running = false;
+      await saveMatchToDb(m);
+    };
+
+    window.fbToggleHalf = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.football.half = m.football.half === '1st Half' ? '2nd Half' : '1st Half';
+      await saveMatchToDb(m);
+    };
+
+    window.fbGoalAdjust = async function(id, team, delta) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      if (team === 'A') m.football.scoreA = Math.max(0, m.football.scoreA + delta);
+      else m.football.scoreB = Math.max(0, m.football.scoreB + delta);
+      await saveMatchToDb(m);
+    };
+
+    window.openFbEventModal = function(id, type, team) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      const modal = document.getElementById('footballEventModal');
+      const title = document.getElementById('fbEventTitle');
+      const sel = document.getElementById('fbPlayerSelect');
+      const minIn = document.getElementById('fbMinuteInput');
+      const btn = document.getElementById('fbConfirmBtn');
+
+      title.textContent = type === 'goal' ? `⚽ Goal for ${team === 'A' ? m.teamA : m.teamB}` : (type === 'yellow' ? '🟨 Yellow Card' : '🟥 Red Card');
+      const list = type === 'goal'
+        ? (team === 'A' ? m.playersA : m.playersB)
+        : [...(m.playersA || []), ...(m.playersB || [])];
+      sel.innerHTML = (list.length ? list : ['Player']).map(p => `<option value="${p}">${p}</option>`).join('');
+      minIn.value = Math.max(1, Math.floor(m.football.seconds / 60));
+
+      btn.onclick = async () => {
+        const player = sel.value;
+        const min = parseInt(minIn.value, 10) || null;
+        if (type === 'goal') {
+          if (team === 'A') m.football.scoreA += 1;
+          else m.football.scoreB += 1;
+        }
+        m.football.events = m.football.events || [];
+        m.football.events.push({ type, team, player, min });
+        await saveMatchToDb(m);
+        closeFbEventModal();
+        showToast(`${type.toUpperCase()} logged for ${player}`, 'success');
+      };
+      modal.classList.remove('hidden');
+    };
+
+    window.closeFbEventModal = function() {
+      document.getElementById('footballEventModal').classList.add('hidden');
+    };
+
+    // --- BADMINTON LOGIC ---
+    window.bdPoint = async function(id, team, delta) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      const b = m.badminton;
+      const s = b.sets[b.currentSet];
+      if (team === 'A') s.a = Math.max(0, s.a + delta);
+      else s.b = Math.max(0, s.b + delta);
+
+      // Auto winner check (21 win by 2, cap 30)
+      if ((s.a >= 21 && s.a - s.b >= 2) || s.a === 30) s.winner = 'A';
+      else if ((s.b >= 21 && s.b - s.a >= 2) || s.b === 30) s.winner = 'B';
+      else s.winner = null;
+
+      if (delta > 0) b.serve = team;
+      await saveMatchToDb(m);
+    };
+
+    window.bdToggleServe = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.badminton.serve = m.badminton.serve === 'A' ? 'B' : 'A';
+      await saveMatchToDb(m);
+    };
+
+    window.bdNextSet = async function(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      m.badminton.currentSet = (m.badminton.currentSet + 1) % 3;
+      await saveMatchToDb(m);
+      showToast(`Moved to Set ${m.badminton.currentSet + 1}`, 'info');
+    };
+
+    // --- MATCH MODAL (CREATE / EDIT) ---
+    window.openMatchModal = function(id = null) {
+      const modal = document.getElementById('matchModal');
+      const titleEl = document.getElementById('matchModalTitle');
+      document.getElementById('editMatchId').value = id || '';
+
+      if (id) {
+        const m = matches.find(x => x.id === id);
+        if (!m) return;
+        titleEl.textContent = 'Edit Match';
+        document.getElementById('mSport').value = m.sport;
+        document.getElementById('mStatus').value = m.status;
+        document.getElementById('mTitle').value = m.title;
+        document.getElementById('mVenue').value = m.venue;
+        document.getElementById('mDateTime').value = m.dateTime;
+        document.getElementById('mTeamA').value = m.teamA;
+        document.getElementById('mTeamB').value = m.teamB;
+        document.getElementById('mPlayersA').value = (m.playersA || []).join(', ');
+        document.getElementById('mPlayersB').value = (m.playersB || []).join(', ');
+      } else {
+        titleEl.textContent = 'Create New Match';
+        document.getElementById('matchForm').reset();
+      }
+      modal.classList.remove('hidden');
+    };
+
+    window.closeMatchModal = function() {
+      document.getElementById('matchModal').classList.add('hidden');
+    };
+
+    window.handleSaveMatch = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('editMatchId').value || 'match-' + Date.now();
+      const existing = matches.find(x => x.id === id);
+      const sport = document.getElementById('mSport').value;
+      const parsePlayers = (str) => str.split(',').map(s => s.trim()).filter(Boolean);
+
+      const matchObj = {
+        id,
+        sport,
+        status: document.getElementById('mStatus').value,
+        title: document.getElementById('mTitle').value.trim(),
+        venue: document.getElementById('mVenue').value.trim(),
+        dateTime: document.getElementById('mDateTime').value.trim(),
+        teamA: document.getElementById('mTeamA').value.trim(),
+        teamB: document.getElementById('mTeamB').value.trim(),
+        playersA: parsePlayers(document.getElementById('mPlayersA').value),
+        playersB: parsePlayers(document.getElementById('mPlayersB').value),
+        cricket: existing?.cricket || { innings: 1, a: { runs: 0, wickets: 0, balls: 0, extras: 0 }, b: { runs: 0, wickets: 0, balls: 0, extras: 0 }, history: [] },
+        football: existing?.football || { scoreA: 0, scoreB: 0, seconds: 0, running: false, half: '1st Half', events: [] },
+        badminton: existing?.badminton || { currentSet: 0, serve: 'A', sets: [{ a: 0, b: 0, winner: null }, { a: 0, b: 0, winner: null }, { a: 0, b: 0, winner: null }] },
+        updatedAt: Date.now()
+      };
+
+      await saveMatchToDb(matchObj);
+      closeMatchModal();
+      showToast('Match saved!', 'success');
+    };
+
+    // --- DELETE CONFIRM MODAL ---
+    let pendingDeleteId = null;
+    window.confirmDeleteMatch = function(id) {
+      pendingDeleteId = id;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmDeleteBtn').onclick = async () => {
+        if (!pendingDeleteId) return;
+        matches = matches.filter(m => m.id !== pendingDeleteId);
+        renderMatches();
+        if (db && currentUser && isAdmin()) {
+          try { await deleteDoc(doc(matchesColPath(), pendingDeleteId)); } catch (err) { console.error(err); }
+        }
+        closeConfirmModal();
+        showToast('Match deleted', 'info');
+      };
+    };
+
+    window.closeConfirmModal = function() {
+      pendingDeleteId = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    };
+
+    // --- ADMIN MODAL ---
+    window.openAdminModal = function() {
+      const modal = document.getElementById('adminModal');
+      const body = document.getElementById('adminModalBody');
+      modal.classList.remove('hidden');
+
+      if (!currentUser) {
+        body.innerHTML = `<p class="text-sm text-slate-300">Running in local preview mode. Full edit access is active.</p>`;
+        return;
+      }
+
+      // Case 1: No owner claimed yet -> First-Time Owner Setup
+      if (!adminConfig || !adminConfig.ownerUid) {
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
+            No Admin has claimed this scoreboard yet. Claim ownership now so only you can edit live scores!
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Optional 4-Digit Admin PIN</label>
+            <input id="claimPinInput" type="password" maxlength="8" placeholder="Leave blank for no PIN" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <button onclick="claimAdminOwnership()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Claim Admin Ownership</button>
+        `;
+        return;
+      }
+
+      // Case 2: Current user IS the owner
+      if (currentUser.uid === adminConfig.ownerUid) {
+        if (adminConfig.pin && !isPinUnlocked) {
+          body.innerHTML = `
+            <p class="text-xs text-slate-300">Enter your Admin PIN to unlock live editing controls.</p>
+            <input id="unlockPinInput" type="password" placeholder="Enter Admin PIN" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+            <button onclick="unlockWithPin()" class="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold text-sm transition">Unlock Admin Mode</button>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
+              ✅ You are the verified Admin owner of this scoreboard.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Update Optional PIN Lock</label>
+              <input id="updatePinInput" type="password" value="${adminConfig.pin || ''}" placeholder="Leave blank to remove PIN" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div class="flex gap-2">
+              <button onclick="updateAdminPin()" class="flex-1 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold text-sm">Save PIN</button>
+              <button onclick="lockAdminSession()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-white/10">Lock</button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // Case 3: Someone else (Public View)
+      body.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-white/10 text-xs text-slate-300">
+          🔒 This scoreboard is managed by its Admin. You are currently in <strong>Read-Only Public View</strong>.
+        </div>
+        <p class="text-[11px] text-slate-500 break-all">Your Viewer ID: ${currentUser.uid}</p>
+      `;
+    };
+
+    window.closeAdminModal = function() {
+      document.getElementById('adminModal').classList.add('hidden');
+    };
+
+    window.claimAdminOwnership = async function() {
+      if (!db || !currentUser) return;
+      const pin = document.getElementById('claimPinInput').value.trim();
+      await setDoc(configDocPath(), { ownerUid: currentUser.uid, pin });
+      isPinUnlocked = true;
+      closeAdminModal();
+      showToast('Admin ownership claimed!', 'success');
+    };
+
+    window.unlockWithPin = function() {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (entered === adminConfig.pin) {
+        isPinUnlocked = true;
+        updateAdminUI();
+        renderMatches();
+        closeAdminModal();
+        showToast('Admin Mode unlocked!', 'success');
+      } else {
+        showToast('Incorrect PIN', 'error');
+      }
+    };
+
+    window.updateAdminPin = async function() {
+      if (!db || !currentUser) return;
+      const pin = document.getElementById('updatePinInput').value.trim();
+      await setDoc(configDocPath(), { ownerUid: currentUser.uid, pin });
+      closeAdminModal();
+      showToast('Admin PIN updated!', 'success');
+    };
+
+    window.lockAdminSession = function() {
+      isPinUnlocked = false;
+      updateAdminUI();
+      renderMatches();
+      closeAdminModal();
+      showToast('Admin controls locked', 'info');
+    };
+
+    // Start
+    initApp();
+  </script>
+</body>
+</html>
+```
